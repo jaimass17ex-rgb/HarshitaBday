@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday, Harshita!</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:wght@700&family=Poppins:wght@400;500&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- Base Setup --- */
+        body {
+            margin: 0;
+            font-family: 'Poppins', sans-serif;
+            /* Dark, festive background gradient */
+            background: radial-gradient(ellipse at bottom, #3b0a20 0%, #0d0a0b 100%);
+            color: #ffffff;
+            overflow: hidden; /* Prevents scrollbars from decorations */
+            height: 100vh;
+        }
+
+        /* --- Keyframe Animations --- */
+        
+        /* For floating lanterns */
+        @keyframes float {
+            0% { transform: translateY(0px) rotate(2deg); }
+            50% { transform: translateY(-15px) rotate(-2deg); }
+            100% { transform: translateY(0px) rotate(2deg); }
+        }
+
+        /* For glowing/flickering diyas */
+        @keyframes glow {
+            0%, 100% { text-shadow: 0 0 10px #ffb700, 0 0 20px #ffb700, 0 0 30px #ff8000; }
+            50% { text-shadow: 0 0 20px #ffb700, 0 0 30px #ff8000, 0 0 40px #ff8000; }
+        }
+
+        /* For the pop-up card */
+        @keyframes popIn {
+            from { transform: translate(-50%, -50%) scale(0.5); opacity: 0; }
+            to { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+        }
+
+        /* --- Diwali Decorations --- */
+        .decoration {
+            position: absolute;
+            font-size: 3rem; /* 48px */
+            user-select: none;
+            z-index: -1;
+        }
+
+        /* Lanterns (Top) */
+        .lantern-1 { top: -10px; left: 5%; animation: float 6s ease-in-out infinite; }
+        .lantern-2 { top: 10px; left: 25%; animation: float 5s ease-in-out infinite 0.5s; }
+        .lantern-3 { top: -5px; right: 25%; animation: float 7s ease-in-out infinite 1s; }
+        .lantern-4 { top: 5px; right: 5%; animation: float 5.5s ease-in-out infinite 0.2s; }
+        .lantern-5 { top: 20px; left: 45%; animation: float 6s ease-in-out infinite 0.7s; }
+
+
+        /* Diyas (Bottom) */
+        .diya-1 { bottom: 10px; left: 10%; font-size: 2.5rem; animation: glow 2s infinite; }
+        .diya-2 { bottom: 5px; left: 30%; font-size: 2.5rem; animation: glow 2.2s infinite 0.3s; }
+        .diya-3 { bottom: 15px; left: 50%; font-size: 2.5rem; animation: glow 1.9s infinite 0.1s; }
+        .diya-4 { bottom: 5px; right: 30%; font-size: 2.5rem; animation: glow 2.1s infinite 0.5s; }
+        .diya-5 { bottom: 10px; right: 10%; font-size: 2.5rem; animation: glow 2.3s infinite 0.2s; }
+
+
+        /* --- Main Welcome Screen --- */
+        #welcome-screen {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            text-align: center;
+            padding: 20px;
+            box-sizing: border-box;
+            /* This makes sure it blurs when the card is open */
+            transition: filter 0.3s ease-in-out;
+        }
+
+        #welcome-screen h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 3.5rem;
+            margin: 0;
+            color: #ffd700; /* Gold */
+            text-shadow: 0 0 15px #ffb700;
+        }
+
+        #welcome-screen h2 {
+            font-family: 'Great Vibes', cursive;
+            font-size: 4rem;
+            margin: -10px 0 20px 0;
+            color: #fce8d5;
+            font-weight: normal;
+        }
+
+        #welcome-screen p {
+            font-size: 1.2rem;
+            color: #f0f0f0;
+            margin-top: 20px;
+        }
+
+        .cake {
+            font-size: 150px;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: transform 0.2s ease;
+            /* Fixes blurry emoji on scaling */
+            image-rendering: -moz-crisp-edges;
+            image-rendering: -webkit-crisp-edges;
+            image-rendering: pixelated;
+            image-rendering: crisp-edges;
+        }
+
+        .cake:hover {
+            transform: scale(1.1);
+        }
+
+        /* --- Gift Card (Hidden by default) --- */
+        #gift-card {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            
+            /* Dark, blurred overlay */
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            
+            /* Hidden state */
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+            z-index: 1000;
+        }
+
+        /* Visible state */
+        #gift-card.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .card-body {
+            background: #fff8f0; /* Warm cream color */
+            color: #333;
+            border-radius: 15px;
+            padding: 30px 40px;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            position: relative;
+            
+            /* Initial state for pop-in animation */
+            transform: scale(0.7);
+            opacity: 0;
+            transition: transform 0.3s cubic-bezier(0.18, 0.89, 0.32, 1.28), opacity 0.3s ease;
+        }
+
+        /* Visible state for the card itself */
+        #gift-card.show .card-body {
+            transform: scale(1);
+            opacity: 1;
+        }
+
+        .card-body p {
+            font-size: 1.1rem;
+            line-height: 1.7;
+            text-align: left;
+            margin-bottom: 20px;
+        }
+        
+        .card-body p:first-child {
+            font-weight: 500;
+            font-size: 1.2rem;
+        }
+        
+        .card-body p:last-child {
+             font-weight: 500;
+             font-size: 1.15rem;
+             text-align: center;
+             color: #a13d0a; /* A festive brown/red */
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            font-size: 2rem;
+            color: #aaa;
+            cursor: pointer;
+            transition: color 0.2s ease;
+        }
+        .close-btn:hover {
+            color: #333;
+        }
+
+        /* Responsive for smaller screens */
+        @media (max-width: 600px) {
+            #welcome-screen h1 {
+                font-size: 2.5rem;
+            }
+            #welcome-screen h2 {
+                font-size: 3rem;
+            }
+            .decoration {
+                font-size: 2.5rem;
+            }
+            .diya-1, .diya-2, .diya-3, .diya-4, .diya-5 {
+                font-size: 2rem;
+            }
+            .cake {
+                font-size: 120px;
+            }
+            .card-body {
+                padding: 25px 20px;
+                width: 85%;
+            }
+            .card-body p {
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="decoration lantern-1">🏮</div>
+    <div class="decoration lantern-2">🏮</div>
+    <div class="decoration lantern-3">🏮</div>
+    <div class="decoration lantern-4">🏮</div>
+    <div class="decoration lantern-5">🏮</div>
+    
+    <div class="decoration diya-1">🪔</div>
+    <div class="decoration diya-2">🪔</div>
+    <div class="decoration diya-3">P🪔</div>
+    <div class="decoration diya-4">🪔</div>
+    <div class="decoration diya-5">🪔</div>
+    
+    <div id="welcome-screen">
+        <h1>Happy 20th Birthday,</h1>
+        <h2>Harshita!</h2>
+        <div class="cake" id="cake-button" title="Click me!">🎂</div>
+        <p>Tap the cake to open your card!</p>
+    </div>
+
+    <div id="gift-card">
+        <div class="card-body">
+            <span class="close-btn" id="close-button">&times;</span>
+            
+            <p>So if you are seeing this, I think it's your birthday now. Well I don't know what to yap now, lmao.</p>
+            <p>First of all, i would like to thank you for being my friend this year, I am not sure if diwali and bday would come on same day for you once again, but I wish this bday remains as a sweet memory for you which you would never forget.</p>
+            <p>You are a pretty sweet soul who I wish I met earlier, always be happy in your life, Harshita.</p>
+            <p>Happy birthday & Happy Diwali 🎊 to the sweetest soul I met this year. May every birthday of yours be so nice you wouldn't forget and may you always be happy in your life.</p>
+        </div>
+    </div>
+
+    <script>
+        // Get the elements from the page
+        const cakeButton = document.getElementById('cake-button');
+        const closeButton = document.getElementById('close-button');
+        const giftCard = document.getElementById('gift-card');
+        const welcomeScreen = document.getElementById('welcome-screen');
+
+        // When the cake is clicked
+        cakeButton.addEventListener('click', () => {
+            // Show the gift card
+            giftCard.classList.add('show');
+            // Blur the background
+            welcomeScreen.style.filter = 'blur(10px)';
+        });
+
+        // When the close button is clicked
+        closeButton.addEventListener('click', () => {
+            // Hide the gift card
+            giftCard.classList.remove('show');
+            // Un-blur the background
+            welcomeScreen.style.filter = 'none';
+        });
+
+        // Optional: Also close the card if the user clicks on the background overlay
+        giftCard.addEventListener('click', (event) => {
+            // Check if the click was on the background itself, not the card
+            if (event.target === giftCard) {
+                giftCard.classList.remove('show');
+                welcomeScreen.style.filter = 'none';
+            }
+        });
+    </script>
+
+</body>
+</html>
